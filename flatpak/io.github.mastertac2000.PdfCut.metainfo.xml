@@ -25,7 +25,7 @@
     <ul>
       <li>Drag four crop lines directly on the page or enter exact millimeter margins</li>
       <li>Apply crops to a single page or relatively to all pages</li>
-      <li>Optional permanent removal of content, annotations, links and hidden outer margins</li>
+      <li>Permanent removal of content, annotations, links and hidden outer margins outside the crop lines by default</li>
       <li>Bilingual user interface (German and English) with light and dark themes</li>
     </ul>
   </description>

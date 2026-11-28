@@ -13,10 +13,10 @@ Desktop-Programm zum **Zuschneiden und Drehen von PDF-Seiten** – mit vier dire
 - Zuschnitt auf die aktuelle Seite oder relativ auf **alle Seiten** anwenden
 - Seiten **drehen, verschieben, entfernen und einfügen** (inkl. Rückgängig)
 - **Deutsch & Englisch** direkt in den Einstellungen umschaltbar
-- Optionales **dauerhaftes Entfernen** von Seiteninhalten, Kommentaren, Links und vorherigen Außenrändern außerhalb der Schnittlinien
+- **Dauerhaftes Entfernen** von Seiteninhalten, Kommentaren, Links und vorherigen Außenrändern außerhalb der Schnittlinien – immer standardmäßig aktiv
 - Ergebnis als neue PDF speichern – das Original bleibt unverändert
 
-> **Datenschutz-Hinweis:** Standardmäßig setzt PDF-CUT die PDF-CropBox (Ränder werden ausgeblendet, bleiben aber technisch in der Datei). Wenn du Inhalte außerhalb des Ausschnitts dauerhaft von den Seiten löschen möchtest, aktiviere im rechten Bereich die Option **„Ränder dauerhaft entfernen“** (entfernt Text, Bilder, Kommentare, Links und auch vorherige versteckte Außenränder; Dokument-Metadaten und Dateianhänge bleiben unverändert). Passwortgeschützte PDFs werden beim Speichern ohne Passwortschutz geschrieben (mit vorheriger Warnung).
+> **Datenschutz-Hinweis:** PDF-CUT entfernt beim Zuschneiden standardmäßig alle Seiteninhalte außerhalb der Schnittlinien dauerhaft (Text, Bilder, Grafiken, Kommentare, Links sowie frühere versteckte Außenränder; Dokument-Metadaten und Dateianhänge bleiben unverändert). Passwortgeschützte PDFs werden beim Speichern ohne Passwortschutz geschrieben (mit vorheriger Warnung).
 
 ![Menü](menue.png)
 

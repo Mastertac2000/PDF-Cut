@@ -149,12 +149,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "apply_all": "Auf alle Seiten",
         "apply_all_tip": "Wendet die aktuellen Schnittlinien – oder direkt nach „Zuschnitt anwenden“ denselben Zuschnitt – auf alle Seiten an.",
         "full_page": "Ganze Seite",
-        "redact_outside": "Ränder dauerhaft entfernen",
-        "redact_outside_tip": "Löscht Seiteninhalte, Kommentare, Links und vorherige Außenränder außerhalb der Schnittlinien dauerhaft aus den Seiten. Dokument-Metadaten und Anhänge bleiben unverändert. Ohne Haken werden Ränder nur ausgeblendet.",
         "sec_orient": "AUSRICHTUNG",
         "rotate_tip": "Aktuelle Seite drehen",
         "rotate_selected_tip": "{n} markierte Seiten drehen",
-        "panel_hint": "Ziehe die vier Schnittlinien auf die gewünschte Position. Doppelklick wendet den Zuschnitt an. Ohne „Ränder dauerhaft entfernen“ bleiben abgeschnittene Inhalte unsichtbar in der Datei.",
+        "panel_hint": "Ziehe die vier Schnittlinien auf die gewünschte Position. Doppelklick wendet den Zuschnitt an. Abgeschnittene Inhalte außerhalb der Linien werden dauerhaft von den Seiten entfernt.",
         "ready": "Bereit",
         "welcome_title": "PDF hier ablegen oder öffnen",
         "welcome_sub": "Unterstützt das Zuschneiden einzelner oder aller Seiten.",
@@ -305,12 +303,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "apply_all": "Apply to all pages",
         "apply_all_tip": "Applies the current crop lines – or right after “Apply crop”, the same crop – to all pages.",
         "full_page": "Full page",
-        "redact_outside": "Permanently remove margins",
-        "redact_outside_tip": "Permanently deletes page content, annotations, links and hidden outer margins outside the crop lines. Document metadata and attachments remain unchanged. When unchecked, margins are only hidden.",
         "sec_orient": "ORIENTATION",
         "rotate_tip": "Rotate current page",
         "rotate_selected_tip": "Rotate {n} selected pages",
-        "panel_hint": "Drag the four crop lines to the desired position. Double-click to apply the crop. Without “Permanently remove margins”, cropped content remains hidden inside the file.",
+        "panel_hint": "Drag the four crop lines to the desired position. Double-click to apply the crop. Cropped content outside the lines is permanently removed from the pages.",
         "ready": "Ready",
         "welcome_title": "Drop or open a PDF here",
         "welcome_sub": "Supports cropping single or all pages.",
@@ -1843,6 +1839,53 @@ QLabel#dropTitle {
 """
 
 
+class CleanCheckBox(QCheckBox):
+    """Checkbox mit selbst gezeichnetem Indikator – zuverlässig sichtbar in jedem Hell-/Dunkel-Theme."""
+
+    def __init__(self, text: str = "", parent=None):
+        super().__init__(text, parent)
+        self.setCursor(Qt.PointingHandCursor)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        box_size = 18
+        y = (self.height() - box_size) / 2.0
+        box = QRectF(1.0, y, box_size, box_size)
+
+        dark = bool(getattr(self.window(), "window_", None) and self.window().window_.dark)
+        if self.isChecked():
+            painter.setPen(QPen(QColor("#2563eb"), 1.5))
+            painter.setBrush(QColor("#2563eb"))
+            painter.drawRoundedRect(box, 4.5, 4.5)
+            pen = QPen(QColor("#ffffff"), 2.2, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
+            painter.setPen(pen)
+            painter.setBrush(Qt.NoBrush)
+            path = QPainterPath()
+            path.moveTo(box.left() + 4.2, box.top() + 9.2)
+            path.lineTo(box.left() + 7.6, box.top() + 12.8)
+            path.lineTo(box.left() + 14.0, box.top() + 5.6)
+            painter.drawPath(path)
+        else:
+            bg = QColor("#262626") if dark else QColor("#ffffff")
+            border = QColor("#5a5a5a") if dark else QColor("#94a3b8")
+            painter.setPen(QPen(border, 1.5))
+            painter.setBrush(bg)
+            painter.drawRoundedRect(box, 4.5, 4.5)
+
+        text_color = QColor("#f2f2f2") if dark else QColor("#1f2937")
+        painter.setPen(text_color)
+        text_rect = QRectF(box.right() + 9.0, 0.0, max(0.0, self.width() - box.right() - 9.0), self.height())
+        painter.drawText(text_rect, Qt.AlignVCenter | Qt.AlignLeft, self.text())
+        painter.end()
+
+    def sizeHint(self) -> QSize:
+        hint = super().sizeHint()
+        fm = self.fontMetrics()
+        w = 18 + 10 + fm.horizontalAdvance(self.text()) + 6
+        return QSize(max(hint.width(), w), max(hint.height(), 24))
+
+
 class SetupDialog(QDialog):
     """Kleines Setup: Änderungen gelten sofort und bleiben gespeichert."""
 
@@ -1874,7 +1917,7 @@ class SetupDialog(QDialog):
         self.design.addItem("", True)
         self.design.setCurrentIndex(1 if window.dark else 0)
         self.design.currentIndexChanged.connect(
-            lambda: window.set_dark_mode(self.design.currentData())
+            lambda: (window.set_dark_mode(self.design.currentData()), self.chk_updates.update())
         )
         form.addRow(self.lbl_design, self.design)
 
@@ -1897,7 +1940,7 @@ class SetupDialog(QDialog):
         form.addRow(self.lbl_width, self.width)
 
         self.lbl_updates = QLabel()
-        self.chk_updates = QCheckBox()
+        self.chk_updates = CleanCheckBox()
         self.chk_updates.setChecked(window.check_updates_enabled)
         self.chk_updates.toggled.connect(window.set_check_updates)
         form.addRow(self.lbl_updates, self.chk_updates)
@@ -2344,10 +2387,6 @@ class MainWindow(QMainWindow):
             settings.value("line_width", DEFAULT_LINE_WIDTH, type=str),
             save=False,
         )
-        self.chk_redact.setChecked(settings.value("redact_outside", False, type=bool))
-        self.chk_redact.toggled.connect(
-            lambda checked: QSettings("PDF-CUT", "PDF-CUT").setValue("redact_outside", bool(checked))
-        )
         self.retranslate_ui()
 
         QShortcut(QKeySequence.Open, self, self.open_dialog)
@@ -2411,8 +2450,6 @@ class MainWindow(QMainWindow):
         self.btn_apply_all.setText(self.t("apply_all"))
         self.btn_apply_all.setToolTip(self.t("apply_all_tip"))
         self.btn_reset.setText(self.t("full_page"))
-        self.chk_redact.setText(self.t("redact_outside"))
-        self.chk_redact.setToolTip(self.t("redact_outside_tip"))
         self.lbl_orient_section.setText(self.t("sec_orient"))
         self._update_selection_ui()
         self.lbl_hint.setText(self.t("panel_hint"))
@@ -2654,10 +2691,6 @@ class MainWindow(QMainWindow):
         self.btn_reset.clicked.connect(self.select_full_page)
         play.addWidget(self.btn_reset)
 
-        self.chk_redact = QCheckBox(self.t("redact_outside"))
-        self.chk_redact.setToolTip(self.t("redact_outside_tip"))
-        play.addWidget(self.chk_redact)
-
         play.addSpacing(8)
         self.lbl_orient_section = QLabel(self.t("sec_orient"), objectName="section")
         play.addWidget(self.lbl_orient_section)
@@ -2713,7 +2746,7 @@ class MainWindow(QMainWindow):
         for widget in (
             self.btn_save, self.btn_zoom_in, self.btn_zoom_out,
             self.btn_fit, self.btn_apply, self.btn_apply_all, self.btn_reset,
-            self.chk_redact, self.btn_rot_left, self.btn_rot_right, self.btn_rot_180,
+            self.btn_rot_left, self.btn_rot_right, self.btn_rot_180,
         ):
             widget.setEnabled(enabled)
         for spin in self.spins.values():
@@ -3395,8 +3428,7 @@ class MainWindow(QMainWindow):
             return
 
         top, bottom, left, right = margins
-        redact = self.chk_redact.isChecked()
-        snapshot = self.doc.tobytes(deflate=True) if redact else None
+        snapshot = self.doc.tobytes(deflate=True)
 
         before = []
         skipped = 0
@@ -3409,11 +3441,10 @@ class MainWindow(QMainWindow):
 
             old_crop = pymupdf.Rect(page.cropbox)
             try:
-                # Ziel-CropBox zuerst validieren, bevor Inhalte dauerhaft entfernt werden
+                # Ziel-CropBox zuerst validieren, dann Inhalte außerhalb dauerhaft entfernen
                 page.set_cropbox(rect)
-                if redact:
-                    redact_outside_margins(page, rect)
-                    page.set_cropbox(rect)
+                redact_outside_margins(page, rect)
+                page.set_cropbox(rect)
             except ValueError:
                 try:
                     page.set_cropbox(old_crop)
@@ -3426,10 +3457,7 @@ class MainWindow(QMainWindow):
             self.page_list.item(index).setIcon(self.make_thumbnail(page))
 
         if before:
-            if redact:
-                self.remember_document(snapshot)
-            else:
-                self._push_undo(("pages", before))
+            self.remember_document(snapshot)
             applied_indices = {idx for idx, _, _ in before}
             self._last_applied_crop = None if all_pages else (applied_indices, (top, bottom, left, right))
             self.show_page(self.page_index)

@@ -155,11 +155,19 @@ def stage_02_crop_workflows(tmp: Path, notes: list[str]) -> str:
     win.select_full_page()
     assert not win.view.has_modified_crop() and win.spins["top"].value() == 0.0
 
-    # 2c) Doppelklick-Zuschnitt auf aktuelle Seite
-    win.spins["top"].setValue(25.0)
+    # 2c) Doppelklick-Zuschnitt auf aktuelle Seite – entfernt Inhalte außerhalb dauerhaft (Standard!)
+    win.spins["top"].setValue(45.0)
     win.apply_current()
     h0 = win.doc[0].rect.height
-    assert h0 < 540 and win.doc[1].rect.height == 600
+    assert h0 < 500 and win.doc[1].rect.height == 600
+    # Prüfen, dass "CROP_1" am oberen Rand wirklich dauerhaft gelöscht wurde (nicht nur ausgeblendet!)
+    d_chk = pymupdf.open("pdf", win.doc.tobytes())
+    p_chk = d_chk[0]
+    mb = p_chk.mediabox
+    p_chk.set_cropbox(pymupdf.Rect(mb.x0, 0.0, mb.x1, mb.height))
+    assert "CROP_1" not in p_chk.get_text(), "Abgeschnittener Text wurde nicht dauerhaft entfernt!"
+    d_chk.close()
+    assert not hasattr(win, "chk_redact"), "Alte Redact-Checkbox sollte entfernt sein"
 
     # 2d) Direkt danach „Auf alle Seiten“ -> nur Seiten 2..4 werden nachgezogen (kein Doppelzuschnitt!)
     win.btn_apply_all.click()
@@ -753,7 +761,7 @@ def stage_11_privacy_secrets_and_gitignore(notes: list[str]) -> str:
     local_path_re = re.compile(r"/home/[A-Za-z0-9._-]+/|/var/home/[A-Za-z0-9._-]+/")
     email_re = re.compile(r"[A-Za-z0-9._%+-]+(?:@|%40)[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
-    skip_dirs = {".build", "paket", "dist", "__pycache__", "alte-symbole", "altes-icon", "symbol-vorschlaege", ".venv", "ergaenzung"}
+    skip_dirs = {".git", ".build", "paket", "dist", "__pycache__", "alte-symbole", "altes-icon", "symbol-vorschlaege", ".venv", "ergaenzung"}
     scanned = 0
     found_emails: list[str] = []
     found_local_paths: list[str] = []
