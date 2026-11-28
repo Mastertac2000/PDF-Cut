@@ -18,7 +18,17 @@ Desktop-Programm zum **Zuschneiden und Drehen von PDF-Seiten** – mit vier dire
 
 > **Datenschutz-Hinweis:** PDF-CUT entfernt beim Zuschneiden standardmäßig alle Seiteninhalte außerhalb der Schnittlinien dauerhaft (Text, Bilder, Grafiken, Kommentare, Links sowie frühere versteckte Außenränder; Dokument-Metadaten und Dateianhänge bleiben unverändert). Passwortgeschützte PDFs werden beim Speichern ohne Passwortschutz geschrieben (mit vorheriger Warnung).
 
-![Menü](menue.png)
+## Weitere Ansichten
+
+### Dunkelmodus
+
+![PDF-CUT im Dunkelmodus](screenshot-dunkel.png)
+
+### Seiten-Schnellmenü, Einstellungen & Über-Dialog
+
+| Seiten-Schnellmenü | Einstellungen | Über PDF-CUT |
+| :---: | :---: | :---: |
+| ![Seiten-Schnellmenü](menue.png) | ![Einstellungen](screenshot-einstellungen.png) | ![Über PDF-CUT](screenshot-ueber.png) |
 
 ## Installation (Ubuntu, Debian, Arch, Fedora)
 
