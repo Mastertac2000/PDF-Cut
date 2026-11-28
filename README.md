@@ -95,6 +95,16 @@ Die enthaltenen Fremd-Bibliotheken und ihre Lizenzen sind in
 LGPL-Bibliotheken (insbesondere Qt/PySide6/Shiboken) liegen austauschbar im
 Unterordner `_internal/` des Pakets.
 
+## Über & Unterstützen
+
+**Gefällt dir das Programm?**
+
+In dieses Projekt fließt viel Zeit, Herzblut – und einiges an Kaffee. Alle Inhalte hier bleiben kostenlos. Wenn du meine Arbeit unterstützen möchtest, kannst du mir ganz unkompliziert über PayPal einen Kaffee ausgeben.
+
+*Jeder Euro oder CHF-Franken hilft und motiviert!* ☕💛
+
+[![Einen Kaffee ausgeben (PayPal)](assets/kaffee-button.svg)](https://paypal.me/Mastertac2000)
+
 ## Lizenz
 
 AGPL-3.0-or-later – siehe [LICENSE](LICENSE).
