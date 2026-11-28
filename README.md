@@ -1,4 +1,4 @@
-# PDF-CUT V1.0
+# PDF-Cut V1.0
 
 Desktop-Programm zum **Zuschneiden und Drehen von PDF-Seiten** – mit vier direkt verschiebbaren Schnittlinien und millimetergenauer Eingabe. Geschrieben in Python mit PySide6 (Oberfläche) und PyMuPDF (PDF-Bearbeitung).
 
