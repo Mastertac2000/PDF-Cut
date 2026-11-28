@@ -27,5 +27,5 @@ cp flatpak/io.github.mastertac2000.PdfCut.desktop \
    flatpak/io.github.mastertac2000.PdfCut.yml \
    flatpak/flatpak_bauen.sh "$STAGE/flatpak/"
 
-tar -C ".build/release" -czf "$OUT" "$NAME"
+tar -C ".build/release" --owner=0 --group=0 --numeric-owner -czf "$OUT" "$NAME"
 echo "Erstellt: $PWD/$OUT ($(du -h "$OUT" | cut -f1))"
