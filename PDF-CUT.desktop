@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PDF-CUT
+GenericName=PDF Cropper
+GenericName[de]=PDF-Zuschneider
+Comment=Crop, rotate and reorder PDF pages
+Comment[de]=PDF-Seiten zuschneiden, drehen und ordnen
+Exec=pdf-cut %f
+Icon=pdf-cut
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+StartupWMClass=PDF-CUT

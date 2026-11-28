@@ -1,0 +1,14 @@
+# Bau- und Zwischenergebnisse – nicht fuer die Veroeffentlichung
+.build/
+.venv/
+paket/
+dist/
+__pycache__/
+*.pyc
+~$*
+
+# Alte Symbole und nicht mehr verwendete Bilder
+alte-symbole/
+assets/altes-icon/
+symbol-vorschlaege/
+cut.jpg

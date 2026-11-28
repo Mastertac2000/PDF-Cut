@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 R. Bruns -->
+<component type="desktop-application">
+  <id>io.github.mastertac2000.PdfCut</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+
+  <name>PDF-CUT</name>
+  <summary>Crop, rotate and reorder PDF pages</summary>
+  <summary xml:lang="de">PDF-Seiten zuschneiden, drehen und ordnen</summary>
+
+  <developer id="io.github.mastertac2000">
+    <name>R. Bruns</name>
+  </developer>
+
+  <description>
+    <p>
+      PDF-CUT is a lightweight desktop tool to crop, rotate, reorder, insert, and delete PDF pages
+      with four draggable crop lines and millimeter-accurate margin controls.
+    </p>
+    <p xml:lang="de">
+      PDF-CUT ist ein schlankes Desktop-Programm zum Zuschneiden, Drehen, Sortieren, Einfügen und
+      Entfernen von PDF-Seiten – mit vier direkt verschiebbaren Schnittlinien und millimetergenauer Eingabe.
+    </p>
+    <ul>
+      <li>Drag four crop lines directly on the page or enter exact millimeter margins</li>
+      <li>Apply crops to a single page or relatively to all pages</li>
+      <li>Optional permanent removal of content, annotations, links and hidden outer margins</li>
+      <li>Bilingual user interface (German and English) with light and dark themes</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.mastertac2000.PdfCut.desktop</launchable>
+
+  <categories>
+    <category>Office</category>
+  </categories>
+
+  <provides>
+    <mediatype>application/pdf</mediatype>
+  </provides>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="1.0.0" date="2026-11-28">
+      <description>
+        <p>Initial release with visual crop lines, multi-page editing, permanent margin redaction, and German/English UI.</p>
+      </description>
+    </release>
+  </releases>
+</component>

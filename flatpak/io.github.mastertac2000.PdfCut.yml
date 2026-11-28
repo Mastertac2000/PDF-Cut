@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 R. Bruns
+app-id: io.github.mastertac2000.PdfCut
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: pdf-cut
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=home
+
+modules:
+  - name: python-deps
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --exists-action=i --no-index --find-links=./wheels
+        --prefix=${FLATPAK_DEST} --no-build-isolation PySide6-Essentials PyMuPDF
+      # Ungenutzte Qt-Plugins entfernen (reduziert Paketgroesse und Drittabhaengigkeiten)
+      - rm -f ${FLATPAK_DEST}/lib/python*/site-packages/PySide6/Qt/plugins/platformthemes/libqgtk3.so
+      - rm -f ${FLATPAK_DEST}/lib/python*/site-packages/PySide6/Qt/plugins/imageformats/libq{icns,tga,tiff,wbmp,webp}.so
+    sources:
+      - type: dir
+        path: ../.build/flatpak-wheels
+        dest: wheels
+
+  - name: pdf-cut
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 pdf_cropper.py /app/share/pdf-cut/pdf_cropper.py
+      - install -Dm644 LICENSE /app/share/pdf-cut/LICENSE
+      - install -Dm644 assets/cut-logo.png /app/share/pdf-cut/assets/cut-logo.png
+      - install -Dm644 assets/icon.png /app/share/pdf-cut/assets/icon.png
+      - install -Dm644 assets/icon.svg /app/share/pdf-cut/assets/icon.svg
+      - |
+        install -Dm755 /dev/stdin /app/bin/pdf-cut <<'EOF'
+        #!/usr/bin/env bash
+        exec python3 /app/share/pdf-cut/pdf_cropper.py "$@"
+        EOF
+      - install -Dm644 flatpak/io.github.mastertac2000.PdfCut.desktop
+        /app/share/applications/io.github.mastertac2000.PdfCut.desktop
+      - install -Dm644 flatpak/io.github.mastertac2000.PdfCut.metainfo.xml
+        /app/share/metainfo/io.github.mastertac2000.PdfCut.metainfo.xml
+      - for s in 16 32 48 64 128 256 512; do
+          install -Dm644 "assets/icon-${s}.png" "/app/share/icons/hicolor/${s}x${s}/apps/io.github.mastertac2000.PdfCut.png";
+        done
+      - install -Dm644 assets/icon.svg
+        /app/share/icons/hicolor/scalable/apps/io.github.mastertac2000.PdfCut.svg
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .build
+          - .venv
+          - paket
+          - dist
+          - __pycache__
+          - alte-symbole
+          - assets/altes-icon
+          - symbol-vorschlaege
+          - teststrecke.py
+          - cut.jpg
+          - menue.png
+          - screenshot.png
