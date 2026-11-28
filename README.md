@@ -24,11 +24,11 @@ Desktop-Programm zum **Zuschneiden und Drehen von PDF-Seiten** – mit vier dire
 
 ![PDF-CUT im Dunkelmodus](screenshot-dunkel.png)
 
-### Seiten-Schnellmenü, Einstellungen & Über-Dialog
+### Seiten-Schnellmenü & Einstellungen
 
-| Seiten-Schnellmenü | Einstellungen | Über PDF-CUT |
-| :---: | :---: | :---: |
-| ![Seiten-Schnellmenü](menue.png) | ![Einstellungen](screenshot-einstellungen.png) | ![Über PDF-CUT](screenshot-ueber.png) |
+| Seiten-Schnellmenü | Einstellungen |
+| :---: | :---: |
+| ![Seiten-Schnellmenü](menue.png) | ![Einstellungen](screenshot-einstellungen.png) |
 
 ## Installation (Ubuntu, Debian, Arch, Fedora)
 
