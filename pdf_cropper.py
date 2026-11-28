@@ -108,7 +108,7 @@ DEFAULT_LANGUAGE = "de"
 
 STRINGS: dict[str, dict[str, str]] = {
     "de": {
-        "subtitle": "V1.0 · Zuschneiden und drehen",
+        "subtitle": "Zuschneiden · Drehen · Ordnen",
         "open": "Öffnen",
         "open_tip": "PDF öffnen (Strg+O) – oder Datei ins Fenster ziehen",
         "save_as": "Speichern unter",
@@ -262,7 +262,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "save_err_text": "Speichern fehlgeschlagen:\n{exc}",
     },
     "en": {
-        "subtitle": "V1.0 · Crop and rotate",
+        "subtitle": "Crop · Rotate · Reorder",
         "open": "Open",
         "open_tip": "Open PDF (Ctrl+O) – or drop a file into the window",
         "save_as": "Save As",
@@ -609,11 +609,41 @@ def page_tool_icon(kind: str, color: str) -> QIcon:
     painter.setBrush(Qt.NoBrush)
 
     if kind == "delete":
-        painter.drawLine(QPointF(4.5, 6), QPointF(15.5, 6))
-        painter.drawPolyline([QPointF(8, 6), QPointF(8, 3.8), QPointF(12, 3.8), QPointF(12, 6)])
-        painter.drawPolyline([QPointF(6, 6), QPointF(6.8, 16.5), QPointF(13.2, 16.5), QPointF(14, 6)])
-        painter.drawLine(QPointF(8.9, 9), QPointF(9.1, 13.8))
-        painter.drawLine(QPointF(11.1, 9), QPointF(10.9, 13.8))
+        c = QColor(color)
+        # Moderner abgerundeter Papierkorb mit weicher Kontur, zarter Füllung & geschwungenem Griff
+        fill = QColor(c)
+        fill.setAlpha(34)
+
+        body = QPainterPath()
+        body.moveTo(5.6, 6.8)
+        body.lineTo(14.4, 6.8)
+        body.lineTo(13.7, 15.6)
+        body.quadTo(13.55, 17.2, 11.9, 17.2)
+        body.lineTo(8.1, 17.2)
+        body.quadTo(6.45, 17.2, 6.3, 15.6)
+        body.closeSubpath()
+
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(fill)
+        painter.drawPath(body)
+
+        painter.setPen(QPen(c, 1.55, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        painter.setBrush(Qt.NoBrush)
+        painter.drawPath(body)
+
+        # Abgerundeter Deckel mit kleinem Bogengriff
+        lid = QPainterPath()
+        lid.moveTo(4.0, 6.2)
+        lid.lineTo(16.0, 6.2)
+        lid.moveTo(7.7, 6.0)
+        lid.cubicTo(7.7, 3.6, 12.3, 3.6, 12.3, 6.0)
+        painter.drawPath(lid)
+
+        # Drei saubere Rillen im Korpus
+        painter.setPen(QPen(c, 1.3, Qt.SolidLine, Qt.RoundCap))
+        painter.drawLine(QPointF(8.1, 9.4), QPointF(8.4, 14.5))
+        painter.drawLine(QPointF(10.0, 9.4), QPointF(10.0, 14.5))
+        painter.drawLine(QPointF(11.9, 9.4), QPointF(11.6, 14.5))
     else:
         if kind == "left":                  # Gespiegelt ergibt sich die Gegenrichtung
             painter.translate(20, 0)
@@ -679,8 +709,9 @@ class PageList(QListWidget):
 
     def set_dark(self, dark: bool):
         color = "#e5e5e5" if dark else "#333333"
+        del_color = "#f87171" if dark else "#dc2626"
         for kind, button in self.hover_buttons.items():
-            button.setIcon(page_tool_icon(kind, color))
+            button.setIcon(page_tool_icon(kind, del_color if kind == "delete" else color))
         background, border, hover = (
             ("#2a2a2a", "#5a5a5a", "#3d3d3d") if dark else ("#ffffff", "#b9c3d3", "#e8edf5")
         )
@@ -1143,13 +1174,24 @@ QFrame#toolbar, QFrame#panel, QFrame#canvasPanel {
     border-radius: 14px;
 }
 QLabel#title {
-    font-size: 17px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: #0f172a;
+}
+QLabel#versionBadge {
+    font-size: 10px;
     font-weight: 700;
-    color: #111827;
+    color: #2563eb;
+    background: #eef4ff;
+    border: 1px solid #dbe7ff;
+    border-radius: 6px;
+    padding: 1px 6px;
 }
 QLabel#subtitle {
-    font-size: 11px;
-    color: #8a94a6;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #64748b;
 }
 QLabel#section {
     font-size: 11px;
@@ -1603,13 +1645,24 @@ QFrame#toolbar, QFrame#panel, QFrame#canvasPanel {
     border-radius: 14px;
 }
 QLabel#title {
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
     color: #f8fafc;
 }
+QLabel#versionBadge {
+    font-size: 10px;
+    font-weight: 700;
+    color: #60a5fa;
+    background: #172554;
+    border: 1px solid #1e3a8a;
+    border-radius: 6px;
+    padding: 1px 6px;
+}
 QLabel#subtitle {
-    font-size: 11px;
-    color: #a3a3a3;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #9ca3af;
 }
 QLabel#section {
     font-size: 11px;
@@ -2502,10 +2555,18 @@ class MainWindow(QMainWindow):
             tlay.addWidget(logo_label)
 
         brand = QVBoxLayout()
-        brand.setSpacing(0)
+        brand.setSpacing(2)
+        brand.setContentsMargins(0, 0, 0, 0)
+        title_row = QHBoxLayout()
+        title_row.setSpacing(7)
+        title_row.setContentsMargins(0, 0, 0, 0)
         title = QLabel("PDF-CUT", objectName="title")
+        badge = QLabel("v1.0", objectName="versionBadge")
+        title_row.addWidget(title)
+        title_row.addWidget(badge, 0, Qt.AlignVCenter)
+        title_row.addStretch(1)
         self.lbl_subtitle = QLabel(self.t("subtitle"), objectName="subtitle")
-        brand.addWidget(title)
+        brand.addLayout(title_row)
         brand.addWidget(self.lbl_subtitle)
         tlay.addLayout(brand)
         tlay.addSpacing(16)
@@ -3054,8 +3115,9 @@ class MainWindow(QMainWindow):
             rot_180.triggered.connect(lambda: self.rotate_page(180))
             menu.addSeparator()
 
+            del_color = "#f87171" if self.dark else "#dc2626"
             remove_action = menu.addAction(
-                self.style().standardIcon(QStyle.SP_TrashIcon),
+                page_tool_icon("delete", del_color),
                 self.t("menu_remove", n=len(selected)),
             )
             remove_action.triggered.connect(lambda: self.remove_selected_pages(True))
